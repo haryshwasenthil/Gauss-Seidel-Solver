@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gauss-Seidel Solver</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#4facfe,#00f2fe);
+text-align:center;
+padding:20px;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+width:650px;
+margin:auto;
+box-shadow:0 10px 20px rgba(0,0,0,0.2);
+}
+
+.dark .container{
+background:#1e1e1e;
+}
+
+input{
+width:60px;
+padding:5px;
+margin:3px;
+}
+
+button{
+padding:8px 15px;
+margin:5px;
+border:none;
+background:#007bff;
+color:white;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+table{
+margin:auto;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid gray;
+padding:6px;
+}
+
+#warning{
+color:red;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>Gauss–Seidel Iterative Method</h2>
+
+<button onclick="toggleMode()">Toggle Dark Mode</button>
+
+<div class="container">
+
+<h3>Augmented Matrix</h3>
+
+<table>
+<tr>
+<td><input id="a00"></td>
+<td><input id="a01"></td>
+<td><input id="a02"></td>
+<td><input id="b0"></td>
+</tr>
+
+<tr>
+<td><input id="a10"></td>
+<td><input id="a11"></td>
+<td><input id="a12"></td>
+<td><input id="b1"></td>
+</tr>
+
+<tr>
+<td><input id="a20"></td>
+<td><input id="a21"></td>
+<td><input id="a22"></td>
+<td><input id="b2"></td>
+</tr>
+</table>
+
+<br>
+
+Initial Guess
+
+<br>
+
+<input id="x0" value="0">
+<input id="y0" value="0">
+<input id="z0" value="0">
+
+<br><br>
+
+<button onclick="solve()">Solve</button>
+<button onclick="example()">Example Input</button>
+<button onclick="resetFields()">Reset</button>
+
+<div id="warning"></div>
+
+<h3>Iteration Table</h3>
+
+<table id="table">
+<tr>
+<th>Iteration</th>
+<th>x</th>
+<th>y</th>
+<th>z</th>
+</tr>
+</table>
+
+<br>
+
+<canvas id="graph"></canvas>
+
+</div>
+
+<script>
+
+function toggleMode(){
+document.body.classList.toggle("dark");
+}
+
+function example(){
+a00.value=27
+a01.value=6
+a02.value=-1
+b0.value=85
+
+a10.value=6
+a11.value=15
+a12.value=2
+b1.value=72
+
+a20.value=1
+a21.value=1
+a22.value=54
+b2.value=110
+}
+
+function resetFields(){
+location.reload()
+}
+
+function checkDominance(A){
+
+for(let i=0;i<3;i++){
+
+let diag=Math.abs(A[i][i])
+let sum=0
+
+for(let j=0;j<3;j++){
+if(i!=j) sum+=Math.abs(A[i][j])
+}
+
+if(diag<=sum) return false
+}
+
+return true
+}
+
+function solve(){
+
+let A=[
+[+a00.value,+a01.value,+a02.value],
+[+a10.value,+a11.value,+a12.value],
+[+a20.value,+a21.value,+a22.value]
+]
+
+let b=[+b0.value,+b1.value,+b2.value]
+
+let x=+x0.value
+let y=+y0.value
+let z=+z0.value
+
+let table=document.getElementById("table")
+
+table.innerHTML="<tr><th>Iteration</th><th>x</th><th>y</th><th>z</th></tr>"
+
+if(!checkDominance(A))
+document.getElementById("warning").innerText="Matrix may not converge (not diagonally dominant)"
+else
+document.getElementById("warning").innerText=""
+
+let xs=[]
+let ys=[]
+let zs=[]
+let labels=[]
+
+let iter=1
+
+while(true){
+
+let px=x
+let py=y
+let pz=z
+
+x=(b[0]-A[0][1]*y-A[0][2]*z)/A[0][0]
+y=(b[1]-A[1][0]*x-A[1][2]*z)/A[1][1]
+z=(b[2]-A[2][0]*x-A[2][1]*y)/A[2][2]
+
+let row=table.insertRow()
+
+row.insertCell(0).innerText=iter
+row.insertCell(1).innerText=x.toFixed(5)
+row.insertCell(2).innerText=y.toFixed(5)
+row.insertCell(3).innerText=z.toFixed(5)
+
+xs.push(x)
+ys.push(y)
+zs.push(z)
+labels.push(iter)
+
+if(
+x.toFixed(5)==px.toFixed(5) &&
+y.toFixed(5)==py.toFixed(5) &&
+z.toFixed(5)==pz.toFixed(5)
+) break
+
+iter++
+
+if(iter>50) break
+}
+
+drawGraph(labels,xs,ys,zs)
+
+}
+
+function drawGraph(labels,xs,ys,zs){
+
+new Chart(document.getElementById("graph"),{
+type:"line",
+data:{
+labels:labels,
+datasets:[
+{label:"x",data:xs},
+{label:"y",data:ys},
+{label:"z",data:zs}
+]
+}
+})
+
+}
+
+</script>
+
+</body>
+</html>
